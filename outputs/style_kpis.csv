@@ -1,0 +1,5 @@
+style,category,price_eur,units_sold,units_returned,return_rate_pct,gross_sales_eur,sales_after_returns_eur,refunds_eur,gross_rank,after_returns_rank
+Linen day dress,Dresses,79,155,12,7.74,12245,11297,948,2,1
+Satin slip dress,Dresses,89,200,80,40.0,17800,10680,7120,1,2
+Tailored blazer,Outerwear,129,90,8,8.89,11610,10578,1032,3,3
+Denim jacket,Outerwear,95,105,18,17.14,9975,8265,1710,4,4

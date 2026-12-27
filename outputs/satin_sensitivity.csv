@@ -1,0 +1,6 @@
+target_rate_pct,returned_units,fewer_returned_units,sales_after_returns_eur,additional_sales_after_returns_eur
+40,80,0,10680,0
+35,70,10,11570,890
+30,60,20,12460,1780
+25,50,30,13350,2670
+20,40,40,14240,3560

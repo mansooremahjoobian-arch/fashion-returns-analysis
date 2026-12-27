@@ -1,38 +1,47 @@
-# Fashion Returns Analysis
+# Fashion Retail & Returns Analytics
 
-**Business question:** Which style looks strongest after customer returns? This SQLite case study uses four fictional products and one synthetic sales period.
+**Business question:** Which style performs best after customer returns, and what would a lower return rate change?
+
+An exploratory SQL and Python case study using four **synthetic** fashion styles and a fictional sales period. It illustrates how a retail analyst can move from gross sales to a more decision-relevant measure without claiming real customer results.
 
 ## Results
 
-| Style | Units sold | Units returned | Return rate | Gross sales | Sales after returns |
-|---|---:|---:|---:|---:|---:|
-| Linen day dress | 155 | 12 | 7.7% | €12,245 | €11,297 |
-| Satin slip dress | 200 | 80 | 40.0% | €17,800 | €10,680 |
-| Tailored blazer | 90 | 8 | 8.9% | €11,610 | €10,578 |
-| Denim jacket | 105 | 18 | 17.1% | €9,975 | €8,265 |
+| Style | Units sold | Return rate | Gross sales | Sales after returns |
+|---|---:|---:|---:|---:|
+| Linen day dress | 155 | 7.74% | €12,245 | €11,297 |
+| Satin slip dress | 200 | 40.00% | €17,800 | €10,680 |
+| Tailored blazer | 90 | 8.89% | €11,610 | €10,578 |
+| Denim jacket | 105 | 17.14% | €9,975 | €8,265 |
 
-The satin dress led gross sales, but the linen dress ranked first after returns. A merchandising team could investigate the satin dress’s fit, size guidance and product imagery before buying more inventory. The return rate alone does not tell us what caused the returns.
+The satin dress leads in gross sales but falls to second after returns. Its fictional refund exposure is €7,120. In a sensitivity scenario where its return rate falls from 40% to 30%, with price and sales volume unchanged, sales after returns rise by €1,780 to €12,460.
 
-## Reproduce the analysis
+A merchandising team could investigate fit, size guidance and product imagery before buying more satin inventory. This dataset cannot identify actual return reasons or measure the effect of those interventions.
 
-Run the query in SQLite. Sales after returns assumes each returned unit was fully refunded at its listed price. The sample excludes discounts, taxes, shipping and cost of goods, so the results measure sales rather than profit.
+[**View interactive portfolio dashboard**](https://mansooremahjoobian-arch.github.io/projects/fashion.html)
 
-```sql
-WITH styles(style, category, price_eur, units_sold, units_returned) AS (
-  VALUES
-    ('Satin slip dress', 'Dresses',  89, 200, 80),
-    ('Linen day dress',  'Dresses',  79, 155, 12),
-    ('Tailored blazer',  'Outerwear', 129, 90, 8),
-    ('Denim jacket',     'Outerwear',  95, 105, 18)
-)
-SELECT style, category, units_sold, units_returned,
-  ROUND(100.0 * units_returned / NULLIF(units_sold, 0), 1) AS return_rate_pct,
-  price_eur * units_sold AS gross_sales_eur,
-  price_eur * (units_sold - units_returned) AS net_sales_eur,
-  DENSE_RANK() OVER (ORDER BY price_eur * units_sold DESC) AS gross_rank,
-  DENSE_RANK() OVER (
-    ORDER BY price_eur * (units_sold - units_returned) DESC
-  ) AS net_rank
-FROM styles
-ORDER BY net_rank, style;
+## Reproduce the results
+
+Python 3.9+ (standard library only; SQLite is included).
+
+```bash
+python analyze.py
+python -m unittest discover -s tests -v
 ```
+
+| Path | Purpose |
+|---|---|
+| [`data/styles.csv`](data/styles.csv) | Four fictional product rows |
+| [`sql/analysis.sql`](sql/analysis.sql) | KPI, category and sensitivity views |
+| `analyze.py` | Import into SQLite and export results |
+| [`outputs/style_kpis.csv`](outputs/style_kpis.csv) | Product performance and rank changes |
+| [`outputs/category_kpis.csv`](outputs/category_kpis.csv) | Category performance, weighted return rate |
+| [`outputs/satin_sensitivity.csv`](outputs/satin_sensitivity.csv) | Hypothetical return-rate scenarios |
+| `tests/` | Automated KPI validation |
+| `examples/` | Original version of the fictional case |
+
+## Method and limitations
+
+- Return rate = returned units / sold units. Category rates are weighted by units sold, not averaged across styles.
+- Gross sales = selling price × units sold. Refunds assume full repayment at the listed price. Sales after returns = gross sales − refunds.
+- Hypothetical return-rate scenarios keep sales volume and price fixed. They are sensitivity calculations, not forecasts or realized results.
+- The sample excludes discounts, taxes, costs, shipping, inventory, customer-level data and time. Sales after returns is not profit; the example cannot measure profitability or actual returns behavior.
